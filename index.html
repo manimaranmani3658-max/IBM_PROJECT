@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cloud Computing AI Assistant</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg,#2563eb,#9333ea);
+    margin: 0;
+    padding: 30px;
+}
+.container {
+    max-width: 1000px;
+    min-height: 80vh;
+    margin: auto;
+    padding: 25px;
+    background: white;
+    border-radius: 18px;
+}
+h1 {
+    text-align: center;
+    color: #4338ca;
+    font-size: 32px;
+}
+p {
+    text-align: center;
+    color: gray;
+}
+#chatbox {
+    height: 450px;
+    overflow-y: auto;
+    background: #f1f5f9;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+.user {
+    background: #2563eb;
+    color: white;
+    padding: 15px;
+    margin: 12px 0 12px 20%;
+    border-radius: 12px;
+    white-space: pre-wrap;
+}
+.bot {
+    background: #e0e7ff;
+    color: #222;
+    padding: 20px;
+    margin: 12px 15% 12px 0;
+    border-radius: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+.input {
+    display: flex;
+    gap: 10px;
+}
+input {
+    flex: 1;
+    padding: 16px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+}
+button {
+    padding: 15px 25px;
+    background: #4338ca;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .6;
+}
+@media(max-width:600px) {
+    body { padding: 10px; }
+    .container { padding: 15px; }
+    #chatbox { height: 55vh; }
+    .input { flex-direction: column; }
+    .user { margin-left: 5%; }
+    .bot { margin-right: 5%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>☁ Cloud AI Assistant</h1>
+
+<p>Cloud Computing and Virtualization Expert</p>
+
+<div id="chatbox">
+<div class="bot">
+Welcome to Cloud Computing AI Assistant!
+
+I can help you with:
+
+1. Cloud Computing
+2. Virtualization
+3. Virtual Machines
+4. AWS and Azure
+5. Cloud Storage
+6. Cloud Security
+
+Ask your question below!
+</div>
+</div>
+
+<div class="input">
+
+<input id="question"
+placeholder="Ask about Cloud Computing...">
+
+<button id="send" onclick="askAI()">Ask AI</button>
+
+</div>
+
+</div>
+
+<script>
+async function askAI() {
+
+let input = document.getElementById("question");
+let question = input.value.trim();
+
+if (!question) {
+    alert("Please enter a question!");
+    return;
+}
+
+let chat = document.getElementById("chatbox");
+let button = document.getElementById("send");
+
+let user = document.createElement("div");
+user.className = "user";
+user.textContent = "You: " + question;
+chat.appendChild(user);
+
+input.value = "";
+button.disabled = true;
+
+let bot = document.createElement("div");
+bot.className = "bot";
+bot.textContent = "Generating answer...";
+chat.appendChild(bot);
+
+chat.scrollTop = chat.scrollHeight;
+
+try {
+    let response = await fetch("/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question: question})
+    });
+
+    let data = await response.json();
+    bot.textContent = "AI Assistant:\n\n" + data.answer;
+
+} catch(error) {
+    bot.textContent = "Server connection error!";
+}
+
+button.disabled = false;
+chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("question")
+.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") askAI();
+});
+</script>
+
+</body>
+</html>
